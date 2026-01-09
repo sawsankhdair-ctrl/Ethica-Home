@@ -1,0 +1,1888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ethica Home | Minimalist Rustic</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..900&family=Inter:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: '#F5F1E8',
+                        beige: '#E8DCC8',
+                        sage: '#A8B8A0',
+                        'sage-dark': '#8F9F88',
+                        brown: '#8B7355',
+                        charcoal: '#2C2C2C',
+                        gold: '#D4AF6A',
+                        white: '#FFFFFF',
+                        forest: '#253828' // Dark Emerald Green
+                    },
+                    fontFamily: {
+                        serif: ['Lora', 'serif'],
+                        sans: ['Inter', 'sans-serif'],
+                        bodoni: ['"Bodoni Moda"', 'serif'],
+                        times: ['"Times New Roman"', 'Times', 'serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        html { scroll-behavior: smooth; }
+        /* Hide scrollbar for clean horizontal scroll if needed */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-cream text-charcoal font-sans antialiased flex flex-col min-h-screen transition-colors duration-300 overflow-x-hidden">
+
+    <!-- Search Overlay -->
+    <div id="search-overlay" class="fixed inset-0 bg-forest/90 z-[60] hidden flex items-start justify-center pt-24 md:pt-32 fade-in backdrop-blur-sm">
+        <div class="w-full max-w-3xl px-6 relative">
+            <button onclick="toggleSearch()" class="absolute -top-12 right-6 text-cream hover:text-sage transition-colors">
+                <i data-lucide="x" class="w-8 h-8"></i>
+            </button>
+            <input type="text" id="search-input" placeholder="Search for ceramics, textiles..." class="w-full text-2xl md:text-3xl font-serif bg-transparent border-b-2 border-cream/30 focus:border-sage outline-none py-4 text-cream placeholder-cream/40" onkeyup="handleSearch(this.value)">
+            
+            <!-- Search Suggestions Container -->
+            <div id="search-suggestions" class="mt-4 w-full bg-forest-light/95 backdrop-blur-md border border-white/10 rounded-lg overflow-hidden hidden shadow-2xl max-h-[60vh] overflow-y-auto">
+                <!-- Suggestions injected here -->
+            </div>
+
+            <p class="text-cream/60 mt-4 text-sm">Press Enter to see results or start typing to filter.</p>
+        </div>
+    </div>
+
+    <!-- Side Menu Overlay -->
+    <div id="side-menu-overlay" onclick="toggleSideMenu()" class="fixed inset-0 bg-black/50 z-[55] hidden transition-opacity duration-300"></div>
+
+    <!-- Side Menu Drawer -->
+    <aside id="side-menu" class="fixed top-0 left-0 h-full w-80 bg-forest text-cream z-[60] transform -translate-x-full transition-transform duration-300 shadow-2xl overflow-y-auto no-scrollbar">
+        <div class="p-6 flex flex-col h-full">
+            <div class="flex justify-between items-center mb-10">
+                <a href="javascript:void(0)" onclick="navigateTo('home'); toggleSideMenu()" class="text-2xl font-bodoni tracking-tight">Ethica Home</a>
+                <button onclick="toggleSideMenu()" class="text-cream hover:text-sage transition-colors">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <nav class="flex-1 space-y-6">
+                <!-- Main Links -->
+                <div class="space-y-4 border-b border-white/10 pb-6">
+                    <a href="javascript:void(0)" onclick="navigateTo('home')" class="block text-xl font-serif hover:text-sage transition-colors">Home</a>
+                    <a href="javascript:void(0)" onclick="resetShop()" class="block text-xl font-serif hover:text-sage transition-colors">Shop All</a>
+                    <a href="javascript:void(0)" onclick="navigateTo('makers')" class="block text-xl font-serif hover:text-sage transition-colors">Makers</a>
+                </div>
+
+                <!-- Categories -->
+                <div>
+                    <button onclick="toggleAccordion('side-menu-cats', 'side-menu-arrow')" class="flex justify-between items-center w-full text-left group mb-4">
+                        <span class="text-sm font-bold uppercase tracking-wider text-sage">Shop Categories</span>
+                        <i id="side-menu-arrow" data-lucide="chevron-down" class="w-4 h-4 text-sage transition-transform duration-300"></i>
+                    </button>
+                    <div id="side-menu-cats" class="space-y-3 pl-2 hidden">
+                        <a href="javascript:void(0)" onclick="filterShopCategory('Bowls'); toggleSideMenu()" class="block text-cream/80 hover:text-white transition-colors">Bowls</a>
+                        <a href="javascript:void(0)" onclick="filterShopCategory('Blankets'); toggleSideMenu()" class="block text-cream/80 hover:text-white transition-colors">Blankets</a>
+                        <a href="javascript:void(0)" onclick="filterShopCategory('Cushions & Textiles'); toggleSideMenu()" class="block text-cream/80 hover:text-white transition-colors">Cushions & Textiles</a>
+                        <a href="javascript:void(0)" onclick="filterShopCategory('Vases'); toggleSideMenu()" class="block text-cream/80 hover:text-white transition-colors">Vases</a>
+                        <a href="javascript:void(0)" onclick="filterShopCategory('Pendant Lights'); toggleSideMenu()" class="block text-cream/80 hover:text-white transition-colors">Pendant Lights</a>
+                        <a href="javascript:void(0)" onclick="filterShopCategory('Rugs'); toggleSideMenu()" class="block text-cream/80 hover:text-white transition-colors">Rugs</a>
+                        <a href="javascript:void(0)" onclick="filterShopCategory('Frames'); toggleSideMenu()" class="block text-cream/80 hover:text-white transition-colors">Frames</a>
+                        <a href="javascript:void(0)" onclick="filterShopCategory('Wooden Furniture'); toggleSideMenu()" class="block text-cream/80 hover:text-white transition-colors">Wooden Furniture</a>
+                    </div>
+                </div>
+
+                <!-- Secondary Links -->
+                <div class="pt-6 border-t border-white/10 space-y-3">
+                    <a href="javascript:void(0)" onclick="toggleSideMenu()" class="block text-sm text-cream/60 hover:text-white transition-colors">Our Story</a>
+                    <a href="javascript:void(0)" onclick="toggleSideMenu()" class="block text-sm text-cream/60 hover:text-white transition-colors">Sustainability</a>
+                    <a href="javascript:void(0)" onclick="toggleSideMenu()" class="block text-sm text-cream/60 hover:text-white transition-colors">Contact</a>
+                </div>
+            </nav>
+
+            <div class="pt-8">
+                <p class="text-xs text-cream/40">© 2024 Ethica Home</p>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 w-full bg-forest/95 backdrop-blur-sm border-b border-white/10 transition-all duration-300">
+        <div class="relative max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <!-- Menu Button (Opens Side Menu) -->
+            <button onclick="toggleSideMenu()" class="text-cream hover:text-sage transition-colors p-2 flex items-center gap-2">
+                <i data-lucide="menu"></i>
+                <span class="hidden lg:inline text-sm font-medium uppercase tracking-wide">Menu</span>
+            </button>
+
+            <!-- Logo -->
+            <a href="javascript:void(0)" onclick="navigateTo('home')" class="text-xl md:text-2xl font-bodoni text-cream tracking-tight absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 whitespace-nowrap">Ethica Home</a>
+
+            <!-- Right Side Icons -->
+            <div class="flex gap-4 sm:gap-6 items-center">
+                <button onclick="toggleSearch()" class="text-cream hover:text-sage transition-colors"><i data-lucide="search" class="w-5 h-5"></i></button>
+                <button onclick="navigateTo('cart')" class="relative text-cream hover:text-sage transition-colors group">
+                    <i data-lucide="shopping-bag" class="w-5 h-5 group-hover:scale-110 transition-transform"></i>
+                    <span id="cart-count" class="absolute -top-1 -right-1 w-4 h-4 bg-gold text-white text-[10px] font-bold flex items-center justify-center rounded-full border border-cream">0</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main id="main-content" class="flex-grow relative min-h-[calc(100vh-300px)]">
+        
+        <!-- HOME VIEW -->
+        <div id="view-home" class="view-section w-full animate-fade-in">
+            <section class="relative w-full h-[500px] md:h-[600px] bg-beige flex items-center overflow-hidden">
+                <div class="absolute inset-0">
+                    <img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&q=80" alt="Minimalist Room" class="w-full h-full object-cover opacity-90">
+                    <div class="absolute inset-0 bg-gradient-to-r from-cream via-cream/60 to-transparent"></div>
+                </div>
+                
+                <div class="relative z-10 max-w-7xl mx-auto px-6 w-full">
+                    <div class="max-w-xl space-y-6">
+                        <span class="text-sage-dark font-bold tracking-[0.2em] uppercase text-xs">Ethical & Authentic</span>
+                        <h1 class="font-times text-4xl md:text-5xl lg:text-6xl font-bold leading-[1.1] text-charcoal drop-shadow-sm">
+                            Bring nature back <br><span class="text-brown">into your home.</span>
+                        </h1>
+                        <p class="text-base md:text-lg text-charcoal/80 leading-relaxed font-medium">
+                            Handcrafted decor that celebrates imperfection, natural materials, and the stories behind the makers.
+                        </p>
+                        <div class="pt-4 flex flex-col sm:flex-row gap-4">
+                            <button onclick="resetShop()" class="bg-forest text-white px-8 py-3 rounded-md font-medium hover:bg-charcoal transition-all shadow-sm hover:shadow-md inline-flex justify-center items-center gap-2 transform hover:-translate-y-0.5">
+                                Shop Collection <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="navigateTo('makers')" class="px-8 py-3 rounded-md font-medium border-2 border-brown text-brown hover:bg-brown hover:text-white transition-all transform hover:-translate-y-0.5 text-center">
+                                Meet Makers
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="py-16 md:py-24 px-6 max-w-7xl mx-auto">
+                <div class="text-center mb-12 md:mb-16">
+                    <h2 class="font-serif text-2xl md:text-3xl font-bold text-brown mb-3">Curated Collections</h2>
+                    <p class="text-charcoal/60 text-sm md:text-base">Simplicity, warmth, and honest materials.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Collection Cards -->
+                    <div onclick="filterShopCategory('Vases')" class="group cursor-pointer">
+                        <div class="overflow-hidden rounded-lg mb-4 aspect-[4/5] bg-beige relative">
+                            <div class="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors z-10"></div>
+                            <img src="https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&q=80" alt="Vases" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                        </div>
+                        <div class="flex justify-between items-center border-b border-beige pb-2 group-hover:border-sage transition-colors">
+                            <h3 class="font-serif text-lg md:text-xl text-charcoal group-hover:text-brown transition-colors">Vases</h3>
+                            <i data-lucide="arrow-right" class="w-4 h-4 text-sage opacity-0 group-hover:opacity-100 transition-all transform -translate-x-2 group-hover:translate-x-0"></i>
+                        </div>
+                    </div>
+                    
+                    <div onclick="filterShopCategory('Cushions & Textiles')" class="group cursor-pointer">
+                        <div class="overflow-hidden rounded-lg mb-4 aspect-[4/5] bg-beige relative">
+                            <div class="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors z-10"></div>
+                            <img src="https://images.unsplash.com/photo-1528458909336-e7a0adfed0a5?auto=format&fit=crop&q=80" alt="Textiles" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                        </div>
+                        <div class="flex justify-between items-center border-b border-beige pb-2 group-hover:border-sage transition-colors">
+                            <h3 class="font-serif text-lg md:text-xl text-charcoal group-hover:text-brown transition-colors">Textiles</h3>
+                            <i data-lucide="arrow-right" class="w-4 h-4 text-sage opacity-0 group-hover:opacity-100 transition-all transform -translate-x-2 group-hover:translate-x-0"></i>
+                        </div>
+                    </div>
+
+                    <div onclick="filterShopCategory('Wooden Furniture')" class="group cursor-pointer">
+                        <div class="overflow-hidden rounded-lg mb-4 aspect-[4/5] bg-beige relative">
+                            <div class="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors z-10"></div>
+                            <img src="https://images.unsplash.com/photo-1532372320572-cda25653a26d?auto=format&fit=crop&q=80" alt="Furniture" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                        </div>
+                        <div class="flex justify-between items-center border-b border-beige pb-2 group-hover:border-sage transition-colors">
+                            <h3 class="font-serif text-lg md:text-xl text-charcoal group-hover:text-brown transition-colors">Furniture</h3>
+                            <i data-lucide="arrow-right" class="w-4 h-4 text-sage opacity-0 group-hover:opacity-100 transition-all transform -translate-x-2 group-hover:translate-x-0"></i>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- SHOP VIEW -->
+        <div id="view-shop" class="view-section hidden w-full animate-fade-in">
+            <div class="bg-beige/30 py-12 md:py-16 border-b border-beige">
+                <div class="max-w-7xl mx-auto px-6 text-center">
+                    <h1 id="shop-title" class="font-serif text-3xl md:text-4xl font-bold text-brown mb-4">Shop All</h1>
+                    <p id="shop-description" class="text-charcoal/70 max-w-xl mx-auto text-sm md:text-base">Discover handcrafted goods made with integrity and natural materials.</p>
+                </div>
+            </div>
+
+            <div class="max-w-7xl mx-auto px-6 py-8 md:py-12 flex flex-col lg:flex-row gap-8 lg:gap-12">
+                
+                <!-- Mobile Filter Toggle -->
+                <div class="lg:hidden mb-2">
+                    <button onclick="toggleFilters()" class="w-full bg-white border border-beige rounded py-3 px-4 flex justify-between items-center text-charcoal font-serif">
+                        <span class="font-bold">Show Filters</span>
+                        <i data-lucide="chevron-down" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Sidebar (Collapsible on mobile) -->
+                <aside id="shop-sidebar" class="hidden lg:block w-full lg:w-64 space-y-8 flex-shrink-0">
+                    <div>
+                        <h3 class="font-serif font-bold text-lg mb-4 text-charcoal border-b border-beige pb-2">Categories</h3>
+                        <ul class="space-y-2 text-sm text-charcoal/80" id="category-filters">
+                            <li class="flex items-center gap-2 hover:text-sage cursor-pointer">
+                                <input type="checkbox" class="accent-sage rounded w-4 h-4 cursor-pointer" id="cat-all" checked onchange="handleFilterChange('all')"> 
+                                <label for="cat-all" class="cursor-pointer">All Products</label>
+                            </li>
+                            <li class="flex items-center gap-2 hover:text-sage cursor-pointer">
+                                <input type="checkbox" class="accent-sage rounded w-4 h-4 cursor-pointer" id="cat-bowls" onchange="handleFilterChange('Bowls')"> 
+                                <label for="cat-bowls" class="cursor-pointer">Bowls</label>
+                            </li>
+                            <li class="flex items-center gap-2 hover:text-sage cursor-pointer">
+                                <input type="checkbox" class="accent-sage rounded w-4 h-4 cursor-pointer" id="cat-blankets" onchange="handleFilterChange('Blankets')"> 
+                                <label for="cat-blankets" class="cursor-pointer">Blankets</label>
+                            </li>
+                            <li class="flex items-center gap-2 hover:text-sage cursor-pointer">
+                                <input type="checkbox" class="accent-sage rounded w-4 h-4 cursor-pointer" id="cat-cushions" onchange="handleFilterChange('Cushions & Textiles')"> 
+                                <label for="cat-cushions" class="cursor-pointer">Cushions & Textiles</label>
+                            </li>
+                            <li class="flex items-center gap-2 hover:text-sage cursor-pointer">
+                                <input type="checkbox" class="accent-sage rounded w-4 h-4 cursor-pointer" id="cat-vases" onchange="handleFilterChange('Vases')"> 
+                                <label for="cat-vases" class="cursor-pointer">Vases</label>
+                            </li>
+                             <li class="flex items-center gap-2 hover:text-sage cursor-pointer">
+                                <input type="checkbox" class="accent-sage rounded w-4 h-4 cursor-pointer" id="cat-lights" onchange="handleFilterChange('Pendant Lights')"> 
+                                <label for="cat-lights" class="cursor-pointer">Pendant Lights</label>
+                            </li>
+                            <li class="flex items-center gap-2 hover:text-sage cursor-pointer">
+                                <input type="checkbox" class="accent-sage rounded w-4 h-4 cursor-pointer" id="cat-rugs" onchange="handleFilterChange('Rugs')"> 
+                                <label for="cat-rugs" class="cursor-pointer">Rugs</label>
+                            </li>
+                             <li class="flex items-center gap-2 hover:text-sage cursor-pointer">
+                                <input type="checkbox" class="accent-sage rounded w-4 h-4 cursor-pointer" id="cat-frames" onchange="handleFilterChange('Frames')"> 
+                                <label for="cat-frames" class="cursor-pointer">Frames</label>
+                            </li>
+                             <li class="flex items-center gap-2 hover:text-sage cursor-pointer">
+                                <input type="checkbox" class="accent-sage rounded w-4 h-4 cursor-pointer" id="cat-furniture" onchange="handleFilterChange('Wooden Furniture')"> 
+                                <label for="cat-furniture" class="cursor-pointer">Wooden Furniture</label>
+                            </li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="font-serif font-bold text-lg mb-4 text-charcoal border-b border-beige pb-2">Price Range</h3>
+                        <input type="range" class="w-full accent-sage h-1 bg-beige rounded-lg appearance-none cursor-pointer">
+                        <div class="flex justify-between text-xs text-charcoal/60 mt-2">
+                            <span>0 JOD</span>
+                            <span>500+ JOD</span>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- Product Grid -->
+                <div class="flex-1">
+                    <div class="flex justify-between items-center mb-6">
+                        <span class="text-sm text-charcoal/60" id="results-count">Showing results</span>
+                        <select class="bg-transparent border border-beige rounded px-3 py-1 text-sm text-charcoal focus:outline-none focus:border-sage cursor-pointer">
+                            <option>Sort by: Featured</option>
+                            <option>Price: Low to High</option>
+                            <option>Newest</option>
+                        </select>
+                    </div>
+
+                    <!-- Products Grid Container -->
+                    <div id="shop-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <!-- Products injected via JS -->
+                    </div>
+
+                    <!-- Show More Button -->
+                    <div class="flex justify-center mt-12">
+                        <button id="load-more-btn" onclick="loadMore()" class="hidden bg-white border border-beige text-charcoal px-8 py-3 rounded-md font-medium hover:border-sage hover:text-sage transition-colors w-full sm:w-auto">
+                            Show More
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PRODUCT VIEW -->
+        <div id="view-product" class="view-section hidden w-full animate-fade-in py-12">
+            <div class="max-w-7xl mx-auto px-6">
+                
+                <nav class="text-sm text-charcoal/50 mb-8 font-medium">
+                    <a href="javascript:void(0)" onclick="navigateTo('home')" class="hover:text-sage">Home</a> <span class="mx-2">/</span>
+                    <a href="javascript:void(0)" onclick="resetShop()" class="hover:text-sage" id="breadcrumb-category">Shop</a> <span class="mx-2">/</span>
+                    <span class="text-charcoal" id="breadcrumb-name">Product Name</span>
+                </nav>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
+                    <div class="space-y-4">
+                        <div class="aspect-square bg-beige rounded-lg overflow-hidden border border-beige shadow-sm">
+                            <img id="detail-image" src="" class="w-full h-full object-cover">
+                        </div>
+                        <div class="grid grid-cols-4 gap-3 md:gap-4">
+                            <div class="aspect-square bg-beige rounded-md overflow-hidden cursor-pointer ring-2 ring-sage">
+                                <img id="detail-thumb-1" src="" class="w-full h-full object-cover">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col h-full justify-center">
+                        <span class="bg-beige w-max text-brown px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Handmade</span>
+                        <h1 class="font-serif text-3xl md:text-4xl lg:text-5xl font-bold text-charcoal mt-4 mb-2" id="detail-title">Product Name</h1>
+                        <div class="flex items-center gap-4 mb-6">
+                            <span class="text-xl md:text-2xl font-bold text-brown" id="detail-price">0.00 JOD</span>
+                            <div class="flex text-gold text-sm">
+                                <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                                <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                                <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                                <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                                <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                                <span class="text-charcoal/40 ml-2">(12 reviews)</span>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <span class="text-sm text-sage font-medium uppercase tracking-wide mr-2">Crafted by</span>
+                            <span class="font-sans text-lg text-forest" id="detail-author">Author Name</span>
+                        </div>
+
+                        <p class="text-charcoal/80 leading-relaxed mb-8 text-base md:text-lg" id="detail-desc">
+                            Description...
+                        </p>
+
+                        <div class="flex flex-col sm:flex-row gap-4 mb-8">
+                            <div class="flex border border-beige rounded-md bg-white justify-center sm:justify-start">
+                                <button onclick="updateQty(-1)" class="px-4 hover:bg-beige/30 text-charcoal transition-colors py-3 sm:py-0">-</button>
+                                <input id="qty-input" type="text" value="1" class="w-12 text-center border-none focus:ring-0 text-charcoal bg-transparent py-3 sm:py-0" readonly>
+                                <button onclick="updateQty(1)" class="px-4 hover:bg-beige/30 text-charcoal transition-colors py-3 sm:py-0">+</button>
+                            </div>
+                            <button id="add-to-cart-btn" class="flex-1 bg-forest text-white py-3 rounded-md font-medium hover:bg-charcoal transition-all shadow-sm transform active:scale-95 disabled:opacity-75 disabled:cursor-not-allowed">
+                                Add to Cart
+                            </button>
+                            <button class="p-3 border border-beige rounded-md hover:border-sage hover:text-sage transition-colors flex justify-center sm:block">
+                                <i data-lucide="heart" class="w-6 h-6"></i>
+                            </button>
+                        </div>
+
+                        <div class="border-t border-beige">
+                            <div class="py-4 border-b border-beige flex flex-col">
+                                <button onclick="toggleAccordion('dimensions-content', 'dimensions-arrow')" class="flex justify-between items-center w-full text-left group">
+                                    <span class="font-serif font-bold text-charcoal group-hover:text-sage transition-colors">Dimensions & Care</span>
+                                    <i id="dimensions-arrow" data-lucide="chevron-down" class="w-5 h-5 text-charcoal/50 transition-transform duration-300"></i>
+                                </button>
+                                <div id="dimensions-content" class="hidden pt-4 text-sm text-charcoal/80 leading-relaxed font-medium">
+                                </div>
+                            </div>
+                            
+                            <div class="py-4 border-b border-beige flex flex-col">
+                                <button onclick="toggleAccordion('crafter-bio-content', 'crafter-arrow')" class="flex justify-between items-center w-full text-left group">
+                                    <span class="font-serif font-bold text-charcoal group-hover:text-sage transition-colors">About the Crafter</span>
+                                    <i id="crafter-arrow" data-lucide="chevron-down" class="w-5 h-5 text-charcoal/50 transition-transform duration-300"></i>
+                                </button>
+                                <div id="crafter-bio-content" class="hidden pt-4 text-sm text-charcoal/80 leading-relaxed font-medium">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- MAKERS VIEW -->
+        <div id="view-makers" class="view-section hidden w-full animate-fade-in py-16">
+            <div class="max-w-7xl mx-auto px-6 text-center mb-12">
+                 <span class="text-sage-dark font-bold tracking-[0.2em] uppercase text-xs">Behind the Scenes</span>
+                 <h1 class="font-serif text-3xl md:text-4xl font-bold text-brown mt-2 mb-4">Meet the Makers</h1>
+                 <p class="text-charcoal/70 max-w-2xl mx-auto">We partner with artisans who value tradition, sustainability, and slow living.</p>
+            </div>
+            
+            <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-12">
+                <div class="flex flex-col items-center text-center space-y-4">
+                     <div class="w-48 h-48 rounded-full overflow-hidden border-4 border-beige">
+                         <img src="https://i.ibb.co/DgpX7PCN/pexels-mutecevvil-17564422.jpg" class="w-full h-full object-cover" alt="Noura Al-Hassan">
+                     </div>
+                     <h3 class="font-serif text-2xl font-bold text-charcoal">Noura Al-Hassan</h3>
+                     <p class="text-sm text-sage font-bold uppercase tracking-wider">Master Weaver • Bani Hamida, Jordan</p>
+                     <p class="text-charcoal/80 max-w-md">"Every knot tells a story of our mountains and our mothers. Weaving is not just a craft; it is our history held in our hands."</p>
+                </div>
+                <div class="flex flex-col items-center text-center space-y-4">
+                     <div class="w-48 h-48 rounded-full overflow-hidden border-4 border-beige">
+                         <img src="https://i.ibb.co/pjyndbgJ/pexels-mutecevvil-17564422.jpg" class="w-full h-full object-cover" alt="Rania Ziad">
+                     </div>
+                     <h3 class="font-serif text-2xl font-bold text-charcoal">Rania Ziad</h3>
+                     <p class="text-sm text-sage font-bold uppercase tracking-wider">Embroidery Artist • Salt, Jordan</p>
+                     <p class="text-charcoal/80 max-w-md">"My embroidery is inspired by the wildflowers of the Jordanian spring. I aim to bring the vibrant color and life of our nature to natural fabrics."</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- CART VIEW -->
+        <div id="view-cart" class="view-section hidden w-full animate-fade-in py-12">
+            <div class="max-w-7xl mx-auto px-6">
+                <h1 class="font-serif text-3xl font-bold text-brown mb-8">Your Cart</h1>
+                
+                <div id="cart-empty-message" class="hidden text-center py-16">
+                    <div class="inline-flex justify-center items-center w-20 h-20 rounded-full bg-beige mb-6">
+                        <i data-lucide="shopping-bag" class="w-8 h-8 text-brown"></i>
+                    </div>
+                    <h2 class="text-xl font-serif text-charcoal mb-4">Your cart is currently empty</h2>
+                    <!-- Primary Button System -->
+                    <button onclick="resetShop()" class="bg-forest text-white px-8 py-3 rounded-md font-medium hover:bg-charcoal transition-colors shadow-sm">
+                        Continue Shopping
+                    </button>
+                </div>
+
+                <div id="cart-content" class="flex flex-col lg:flex-row gap-8 lg:gap-12">
+                    <!-- Cart Items List -->
+                    <div class="flex-1 space-y-6" id="cart-items-container">
+                        <!-- Items will be injected here via JS -->
+                    </div>
+
+                    <!-- Order Summary -->
+                    <div class="w-full lg:w-96 h-fit bg-white border border-beige rounded-lg p-6 lg:sticky lg:top-24">
+                        <h3 class="font-serif text-xl font-bold text-charcoal mb-6">Order Summary</h3>
+                        <div class="space-y-4 text-sm text-charcoal/80 pb-6 border-b border-beige">
+                            <div class="flex justify-between">
+                                <span>Subtotal</span>
+                                <span id="cart-subtotal">0.00 JOD</span>
+                            </div>
+                            
+                            <!-- Shipping Method Selection -->
+                            <div>
+                                <p class="font-bold text-charcoal mb-2">Shipping Method</p>
+                                <div class="space-y-2">
+                                    <label class="flex items-center justify-between cursor-pointer p-2 border border-beige rounded hover:border-sage transition-colors">
+                                        <div class="flex items-center">
+                                            <input type="radio" name="shipping" value="0" class="accent-forest w-4 h-4" checked onchange="updateCartTotal()">
+                                            <span class="ml-2">Standard (3-5 days)</span>
+                                        </div>
+                                        <span class="font-medium text-forest">Free</span>
+                                    </label>
+                                    <label class="flex items-center justify-between cursor-pointer p-2 border border-beige rounded hover:border-sage transition-colors">
+                                        <div class="flex items-center">
+                                            <input type="radio" name="shipping" value="5" class="accent-forest w-4 h-4" onchange="updateCartTotal()">
+                                            <span class="ml-2">Express (1-2 days)</span>
+                                        </div>
+                                        <span class="font-medium text-forest">5.00 JOD</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between font-bold text-lg text-charcoal py-6">
+                            <span>Total</span>
+                            <span id="cart-total">0.00 JOD</span>
+                        </div>
+                        <!-- Primary Button System -->
+                        <button onclick="handleCheckout()" class="w-full bg-forest text-white py-3 rounded-md font-medium hover:bg-charcoal transition-colors mb-3 shadow-sm">
+                            Proceed to Checkout
+                        </button>
+                        <p class="text-xs text-center text-charcoal/50">Shipping & taxes calculated at checkout</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CHECKOUT & PAYMENT VIEW -->
+        <div id="view-checkout" class="view-section hidden w-full animate-fade-in py-12">
+            <div class="max-w-4xl mx-auto px-6">
+                <button onclick="navigateTo('cart')" class="flex items-center gap-2 text-sm text-charcoal/60 hover:text-forest mb-8 transition-colors">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> Back to Cart
+                </button>
+
+                <h1 class="font-serif text-3xl font-bold text-brown mb-8">Secure Checkout</h1>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+                    <!-- Checkout Form -->
+                    <div class="lg:col-span-2 space-y-8">
+                        
+                        <!-- Shipping Info -->
+                        <div class="bg-white border border-beige rounded-lg p-6">
+                            <h2 class="font-serif text-xl font-bold text-charcoal mb-4">Shipping Information</h2>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="space-y-2">
+                                    <label class="text-xs font-bold uppercase text-charcoal/60">First Name</label>
+                                    <input type="text" class="w-full border border-beige rounded p-3 text-sm focus:border-forest outline-none" placeholder="Jane">
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-xs font-bold uppercase text-charcoal/60">Last Name</label>
+                                    <input type="text" class="w-full border border-beige rounded p-3 text-sm focus:border-forest outline-none" placeholder="Doe">
+                                </div>
+                                <div class="md:col-span-2 space-y-2">
+                                    <label class="text-xs font-bold uppercase text-charcoal/60">Address</label>
+                                    <input type="text" class="w-full border border-beige rounded p-3 text-sm focus:border-forest outline-none" placeholder="123 Olive Street">
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-xs font-bold uppercase text-charcoal/60">City</label>
+                                    <input type="text" class="w-full border border-beige rounded p-3 text-sm focus:border-forest outline-none" placeholder="Amman">
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-xs font-bold uppercase text-charcoal/60">Phone</label>
+                                    <input type="tel" class="w-full border border-beige rounded p-3 text-sm focus:border-forest outline-none" placeholder="+962 7...">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Payment Method -->
+                        <div class="bg-white border border-beige rounded-lg p-6">
+                            <h2 class="font-serif text-xl font-bold text-charcoal mb-4">Payment Method</h2>
+                            <div class="space-y-4">
+                                <!-- Credit Card Option -->
+                                <label class="flex items-center gap-3 p-4 border border-beige rounded cursor-pointer hover:border-forest transition-colors">
+                                    <input type="radio" name="payment-method" value="card" class="accent-forest w-5 h-5" checked onchange="togglePaymentFields()">
+                                    <span class="font-medium text-charcoal">Credit / Debit Card</span>
+                                    <div class="ml-auto flex gap-2">
+                                        <div class="w-8 h-5 bg-gray-200 rounded"></div>
+                                        <div class="w-8 h-5 bg-gray-200 rounded"></div>
+                                    </div>
+                                </label>
+
+                                <!-- Card Details Form -->
+                                <div id="card-details" class="space-y-4 p-4 bg-beige/10 rounded border border-beige">
+                                    <div class="space-y-2">
+                                        <label class="text-xs font-bold uppercase text-charcoal/60">Card Number</label>
+                                        <div class="relative">
+                                            <input type="text" class="w-full border border-beige rounded p-3 text-sm pl-10 focus:border-forest outline-none" placeholder="0000 0000 0000 0000">
+                                            <i data-lucide="credit-card" class="absolute left-3 top-3 w-4 h-4 text-charcoal/40"></i>
+                                        </div>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <div class="space-y-2">
+                                            <label class="text-xs font-bold uppercase text-charcoal/60">Expiry Date</label>
+                                            <input type="text" class="w-full border border-beige rounded p-3 text-sm focus:border-forest outline-none" placeholder="MM/YY">
+                                        </div>
+                                        <div class="space-y-2">
+                                            <label class="text-xs font-bold uppercase text-charcoal/60">CVV</label>
+                                            <input type="text" class="w-full border border-beige rounded p-3 text-sm focus:border-forest outline-none" placeholder="123">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Cash on Delivery Option -->
+                                <label class="flex items-center gap-3 p-4 border border-beige rounded cursor-pointer hover:border-forest transition-colors">
+                                    <input type="radio" name="payment-method" value="cod" class="accent-forest w-5 h-5" onchange="togglePaymentFields()">
+                                    <span class="font-medium text-charcoal">Cash on Delivery</span>
+                                    <span class="ml-auto text-xs text-charcoal/50">Pay when you receive</span>
+                                </label>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Summary & Confirm -->
+                    <div class="lg:col-span-1">
+                        <div class="bg-white border border-beige rounded-lg p-6 sticky top-24">
+                            <h3 class="font-serif text-lg font-bold text-charcoal mb-4">In Your Bag</h3>
+                            <div id="checkout-items-list" class="space-y-3 mb-6 max-h-60 overflow-y-auto pr-2 no-scrollbar">
+                                <!-- Items injected here -->
+                            </div>
+                            
+                            <div class="space-y-2 text-sm border-t border-beige pt-4 mb-6">
+                                <div class="flex justify-between text-charcoal/70">
+                                    <span>Subtotal</span>
+                                    <span id="checkout-subtotal">0.00 JOD</span>
+                                </div>
+                                <div class="flex justify-between text-charcoal/70">
+                                    <span>Shipping</span>
+                                    <span id="checkout-shipping">0.00 JOD</span>
+                                </div>
+                                <div class="flex justify-between font-bold text-lg text-brown pt-2">
+                                    <span>Total</span>
+                                    <span id="checkout-total">0.00 JOD</span>
+                                </div>
+                            </div>
+
+                            <button onclick="placeOrder()" class="w-full bg-forest text-white py-3.5 rounded-md font-medium hover:bg-charcoal transition-all shadow-lg transform active:scale-95">
+                                Place Order
+                            </button>
+                            
+                            <div class="mt-4 flex items-center justify-center gap-2 text-xs text-charcoal/40">
+                                <i data-lucide="lock" class="w-3 h-3"></i> Secure SSL Encryption
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-forest text-cream mt-auto">
+        <div class="max-w-7xl mx-auto px-6 py-16 grid grid-cols-1 md:grid-cols-4 gap-12 border-b border-white/10">
+            <div class="space-y-4">
+                <h3 class="font-bodoni text-2xl">Ethica Home</h3>
+                <p class="text-beige/60 text-sm leading-relaxed">Minimalist rustic design for the conscious home. Connecting you with makers worldwide.</p>
+            </div>
+            <div>
+                <h4 class="font-serif text-lg mb-6 text-sage">Shop</h4>
+                <ul class="space-y-3 text-sm text-beige/60">
+                    <li><a href="javascript:void(0)" onclick="resetShop()" class="hover:text-white transition-colors">New Arrivals</a></li>
+                    <li><a href="javascript:void(0)" onclick="filterShopCategory('Ceramics')" class="hover:text-white transition-colors">Ceramics</a></li>
+                    <li><a href="javascript:void(0)" onclick="filterShopCategory('Textiles')" class="hover:text-white transition-colors">Textiles</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-serif text-lg mb-6 text-sage">Company</h4>
+                <ul class="space-y-3 text-sm text-beige/60">
+                    <li><a href="javascript:void(0)" class="hover:text-white transition-colors">Our Story</a></li>
+                    <li><a href="javascript:void(0)" class="hover:text-white transition-colors">Sustainability</a></li>
+                    <li><a href="javascript:void(0)" class="hover:text-white transition-colors">Contact</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-serif text-lg mb-6 text-sage">Newsletter</h4>
+                <form class="flex gap-2" onsubmit="event.preventDefault(); alert('Thanks for subscribing!');">
+                    <input type="email" placeholder="Email" class="w-full bg-white/5 border border-white/10 rounded px-4 py-2 text-sm text-white focus:outline-none focus:border-sage transition-colors">
+                    <button class="bg-sage text-white px-4 py-2 rounded hover:bg-sage-dark transition-colors">Join</button>
+                </form>
+            </div>
+        </div>
+        <div class="text-center py-8 text-xs text-beige/40">
+            © 2024 Ethica Home. Designed with warmth.
+        </div>
+    </footer>
+
+    <!-- Logic -->
+    <script>
+        // --- DATA ---
+        const products = [
+            // --- VASES (6 items) ---
+            { 
+                id: 1, 
+                name: 'Rustic Clay Vase', 
+                category: 'Vases', 
+                price: 45.00, 
+                author: 'Salma Al-Najjar', 
+                bio: 'Based in a small studio in Jabal Al-Weibdeh, Salma combines traditional Jordanian pottery techniques with modern minimalism, using clay sourced from the Jordan Valley.',
+                image: 'https://i.ibb.co/HDZffmgW/pexels-raymond-petrik-1448389535-31493661.jpg', 
+                desc: 'Hand-thrown on a wheel and fired in a wood kiln.', 
+                dimensions: 'Height: 25cm, Width: 14cm',
+                care: 'Hand wash only with mild soap. Not dishwasher safe.',
+                bestSeller: true 
+            },
+            { 
+                id: 10, 
+                name: 'Ceramic Bud Vase', 
+                category: 'Vases', 
+                price: 25.00, 
+                author: 'Salma Al-Najjar', 
+                bio: 'Based in a small studio in Jabal Al-Weibdeh, Salma combines traditional Jordanian pottery techniques with modern minimalism, using clay sourced from the Jordan Valley.',
+                image: 'https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&q=80', 
+                desc: 'A minimal bud vase perfect for single stems.', 
+                dimensions: 'Height: 12cm, Width: 8cm',
+                care: 'Wipe clean with a damp cloth.',
+                bestSeller: false 
+            },
+            { 
+                id: 11, 
+                name: 'Tall Stoneware Vase', 
+                category: 'Vases', 
+                price: 60.00, 
+                author: 'Salma Al-Najjar', 
+                bio: 'Based in a small studio in Jabal Al-Weibdeh, Salma combines traditional Jordanian pottery techniques with modern minimalism, using clay sourced from the Jordan Valley.',
+                image: 'https://i.ibb.co/q3tjtXNr/pexels-tara-winstead-7663201.jpg', 
+                desc: 'Elegant stoneware with a rough natural texture.', 
+                dimensions: 'Height: 35cm, Width: 18cm',
+                care: 'Hand wash gently. Avoid abrasive scrubbers.',
+                bestSeller: false 
+            },
+            { 
+                id: 12, 
+                name: 'Glass Cylinder', 
+                category: 'Vases', 
+                price: 35.00, 
+                author: 'Samer Khoury', 
+                bio: 'Samer runs a family-owned glassblowing workshop in Jerash, repurposing recycled glass into elegant, sustainable home decor.',
+                image: 'https://i.ibb.co/pvzthSJ8/pexels-mikhail-nilov-6707632.jpg', 
+                desc: 'Recycled thick glass cylinder for large bouquets.', 
+                dimensions: 'Height: 30cm, Diameter: 15cm',
+                care: 'Dishwasher safe on gentle cycle.',
+                bestSeller: false 
+            },
+            { 
+                id: 13, 
+                name: 'Terracotta Pitcher', 
+                category: 'Vases', 
+                price: 48.00, 
+                author: 'Salma Al-Najjar', 
+                bio: 'Based in a small studio in Jabal Al-Weibdeh, Salma combines traditional Jordanian pottery techniques with modern minimalism, using clay sourced from the Jordan Valley.',
+                image: 'https://i.ibb.co/fzYVbHdw/pexels-beyzaefe-8549835.jpg', 
+                desc: 'Classic terracotta pitcher that doubles as a vase.', 
+                dimensions: 'Height: 28cm, Capacity: 1.5L',
+                care: 'Hand wash only. Dry thoroughly.',
+                bestSeller: false 
+            },
+            { 
+                id: 14, 
+                name: 'Minimalist White Vase', 
+                category: 'Vases', 
+                price: 40.00, 
+                author: 'Salma Al-Najjar', 
+                bio: 'Based in a small studio in Jabal Al-Weibdeh, Salma combines traditional Jordanian pottery techniques with modern minimalism, using clay sourced from the Jordan Valley.',
+                image: 'https://i.ibb.co/fwrYmHL/pexels-karola-g-8092506.jpg', 
+                desc: 'Matte white finish with subtle curves.', 
+                dimensions: 'Height: 22cm, Width: 12cm',
+                care: 'Wipe with a soft, dry cloth.',
+                bestSeller: false 
+            },
+
+            // --- RUGS (6 items) ---
+            { 
+                id: 2, 
+                name: 'Woven Jute Rug', 
+                category: 'Rugs', 
+                price: 120.00, 
+                author: 'Huda Obeidat', 
+                bio: 'Huda leads a collective of women weavers in Madaba, preserving ancient kilim and weaving patterns passed down through generations.',
+                image: 'https://i.ibb.co/fwbxjSR/pexels-anntarazevich-6173706.jpg', 
+                desc: 'Durable, eco-friendly rug hand-woven from natural jute.', 
+                dimensions: '160cm x 230cm',
+                care: 'Vacuum regularly. Spot clean with mild detergent.',
+                bestSeller: false 
+            },
+            { 
+                id: 15, 
+                name: 'Wool Kilim Runner', 
+                category: 'Rugs', 
+                price: 150.00, 
+                author: 'Huda Obeidat', 
+                bio: 'Huda leads a collective of women weavers in Madaba, preserving ancient kilim and weaving patterns passed down through generations.',
+                image: 'https://images.unsplash.com/photo-1575414003591-ece8d0416c7a?auto=format&fit=crop&q=80', 
+                desc: 'Traditional patterns woven into a durable runner.', 
+                dimensions: '80cm x 300cm',
+                care: 'Professional cleaning recommended.',
+                bestSeller: false 
+            },
+            { 
+                id: 16, 
+                name: 'Cotton Area Rug', 
+                category: 'Rugs', 
+                price: 95.00, 
+                author: 'Huda Obeidat', 
+                bio: 'Huda leads a collective of women weavers in Madaba, preserving ancient kilim and weaving patterns passed down through generations.',
+                image: 'https://i.ibb.co/WvWgmPrZ/pexels-dhally-romy-16363250-15221741.jpg', 
+                desc: 'Soft cotton rug, machine washable and versatile.', 
+                dimensions: '140cm x 200cm',
+                care: 'Machine wash cold on gentle cycle. Air dry.',
+                bestSeller: true 
+            },
+            { 
+                id: 17, 
+                name: 'Faux Sheepskin', 
+                category: 'Rugs', 
+                price: 65.00, 
+                author: 'Mariam Hassan', 
+                bio: 'Mariam specializes in ethical, cruelty-free textiles, creating soft home goods from her workshop in Irbid.',
+                image: 'https://i.ibb.co/zVsv2jDx/pexels-haberdoedas-33239655.jpg', 
+                desc: 'Cruelty-free softness for your bedside.', 
+                dimensions: '60cm x 90cm',
+                care: 'Shake out regularly. Spot clean only.',
+                bestSeller: false 
+            },
+            { 
+                id: 18, 
+                name: 'Vintage Style Rug', 
+                category: 'Rugs', 
+                price: 200.00, 
+                author: 'Fatima Al-Zoubi', 
+                bio: 'Fatima restores and reimagines vintage rug designs, blending classic Jordanian motifs with contemporary color palettes.',
+                image: 'https://images.unsplash.com/photo-1600166898405-da9535204843?auto=format&fit=crop&q=80', 
+                desc: 'Distressed look for a timeless aesthetic.', 
+                dimensions: '200cm x 290cm',
+                care: 'Professional rug cleaning only.',
+                bestSeller: false 
+            },
+            { 
+                id: 19, 
+                name: 'Braided Round Rug', 
+                category: 'Rugs', 
+                price: 80.00, 
+                author: 'Huda Obeidat', 
+                bio: 'Huda leads a collective of women weavers in Madaba, preserving ancient kilim and weaving patterns passed down through generations.',
+                image: 'https://i.ibb.co/nvK4FsR/pexels-cottonbro-5082245.jpg', 
+                desc: 'Classic braided design, perfect for under round tables.', 
+                dimensions: 'Diameter: 150cm',
+                care: 'Vacuum regularly. Rotate periodically for even wear.',
+                bestSeller: false 
+            },
+
+            // --- BOWLS (6 items) ---
+            { 
+                id: 3, 
+                name: 'Teak Serving Bowl', 
+                category: 'Bowls', 
+                price: 65.00, 
+                author: 'Ibrahim Khalil', 
+                bio: 'Ibrahim is a master woodworker from Ajloun who reclaims olive and oak wood from local farms to create sustainable masterpieces.',
+                image: 'https://i.ibb.co/Wpzbs02G/pexels-gulsahaydgn-17951104.jpg', 
+                desc: 'Carved from reclaimed teak.', 
+                dimensions: 'Diameter: 30cm, Depth: 10cm',
+                care: 'Hand wash only. Treat with food-safe oil regularly.',
+                bestSeller: false 
+            },
+            { 
+                id: 9, 
+                name: 'Ceramic Soup Bowl', 
+                category: 'Bowls', 
+                price: 28.00, 
+                author: 'Salma Al-Najjar', 
+                bio: 'Based in a small studio in Jabal Al-Weibdeh, Salma combines traditional Jordanian pottery techniques with modern minimalism.',
+                image: 'https://images.unsplash.com/photo-1567769541-a38f3f8072eb?auto=format&fit=crop&q=80', 
+                desc: 'Deep glazed bowl for soups.', 
+                dimensions: 'Diameter: 16cm, Capacity: 500ml',
+                care: 'Microwave and dishwasher safe.',
+                bestSeller: false 
+            },
+            { 
+                id: 20, 
+                name: 'Large Fruit Bowl', 
+                category: 'Bowls', 
+                price: 55.00, 
+                author: 'Ibrahim Khalil', 
+                bio: 'Ibrahim is a master woodworker from Ajloun who reclaims olive and oak wood from local farms to create sustainable masterpieces.',
+                image: 'https://i.ibb.co/fdXNXY15/pexels-any-lane-5945603.jpg', 
+                desc: 'Wide shallow bowl for displaying fresh fruit.', 
+                dimensions: 'Diameter: 35cm, Height: 8cm',
+                care: 'Wipe clean. Do not soak.',
+                bestSeller: false 
+            },
+            { 
+                id: 21, 
+                name: 'Ramen Bowl Set', 
+                category: 'Bowls', 
+                price: 45.00, 
+                author: 'Salma Al-Najjar', 
+                bio: 'Based in a small studio in Jabal Al-Weibdeh, Salma combines traditional Jordanian pottery techniques with modern minimalism.',
+                image: 'https://images.unsplash.com/photo-1569562211093-4ed0d0758f12?auto=format&fit=crop&q=80', 
+                desc: 'Set of 2 bowls with chopstick rests.', 
+                dimensions: 'Diameter: 18cm, Capacity: 750ml each',
+                care: 'Dishwasher safe.',
+                bestSeller: true 
+            },
+            { 
+                id: 22, 
+                name: 'Wooden Salad Set', 
+                category: 'Bowls', 
+                price: 85.00, 
+                author: 'Ibrahim Khalil', 
+                bio: 'Ibrahim is a master woodworker from Ajloun who reclaims olive and oak wood from local farms to create sustainable masterpieces.',
+                image: 'https://i.ibb.co/7tmsRBBT/pexels-cup-of-couple-6962764.jpg', 
+                desc: 'Large bowl with matching servers.', 
+                dimensions: 'Diameter: 28cm, Height: 12cm',
+                care: 'Hand wash immediately after use. Oil periodically.',
+                bestSeller: false 
+            },
+            { 
+                id: 23, 
+                name: 'Brass Decor Bowl', 
+                category: 'Bowls', 
+                price: 70.00, 
+                author: 'Jamal Haddad', 
+                bio: 'Jamal is a third-generation metalsmith in downtown Amman, shaping brass and copper into functional art.',
+                image: 'https://i.ibb.co/VYLyNn2h/pexels-magicbowls-1830208-3543912.jpg', 
+                desc: 'Hammered brass bowl for trinkets.', 
+                dimensions: 'Diameter: 20cm',
+                care: 'Dust with soft cloth. Use brass polish if needed.',
+                bestSeller: false 
+            },
+
+            // --- BLANKETS (6 items) ---
+            { 
+                id: 4, 
+                name: 'Wool Waffle Blanket', 
+                category: 'Blankets', 
+                price: 85.00, 
+                author: 'Noor Awad', 
+                bio: 'Noor uses organic wool sourced from local shepherds in the Dana Reserve to knit heirlooms that provide warmth and comfort.',
+                image: 'https://i.ibb.co/6RDWh12N/pexels-pavel-danilyuk-5789582.jpg', 
+                desc: 'Organic wool with a waffle texture.', 
+                dimensions: '150cm x 200cm',
+                care: 'Hand wash cold. Lay flat to dry.',
+                bestSeller: true 
+            },
+            { 
+                id: 24, 
+                name: 'Cotton Throw', 
+                category: 'Blankets', 
+                price: 45.00, 
+                author: 'Noor Awad', 
+                bio: 'Noor uses organic wool sourced from local shepherds in the Dana Reserve to knit heirlooms that provide warmth and comfort.',
+                image: 'https://i.ibb.co/vxpN1bWg/pexels-mikhail-nilov-6957903.jpg', 
+                desc: 'Lightweight throw for summer evenings.', 
+                dimensions: '130cm x 170cm',
+                care: 'Machine wash warm. Tumble dry low.',
+                bestSeller: false 
+            },
+            { 
+                id: 25, 
+                name: 'Chunky Knit Blanket', 
+                category: 'Blankets', 
+                price: 110.00, 
+                author: 'Noor Awad', 
+                bio: 'Noor uses organic wool sourced from local shepherds in the Dana Reserve to knit heirlooms that provide warmth and comfort.',
+                image: 'https://i.ibb.co/hRc6xtNW/pexels-vlada-karpovich-5603245.jpg', 
+                desc: 'Oversized yarn for ultimate coziness.', 
+                dimensions: '120cm x 150cm',
+                care: 'Dry clean only.',
+                bestSeller: false 
+            },
+            { 
+                id: 26, 
+                name: 'Fleece Lined Throw', 
+                category: 'Blankets', 
+                price: 60.00, 
+                author: 'Hala Mansour', 
+                bio: 'Hala creates cozy home essentials inspired by the cold winters of the Shobak region.',
+                image: 'https://i.ibb.co/fVtHQSV6/pexels-slipcoverkas-30350497.jpg', 
+                desc: 'Dual-sided comfort.', 
+                dimensions: '140cm x 180cm',
+                care: 'Machine washable.',
+                bestSeller: false 
+            },
+            { 
+                id: 27, 
+                name: 'Linen Summer Throw', 
+                category: 'Blankets', 
+                price: 75.00, 
+                author: 'Rania Ziad', 
+                bio: 'Rania’s embroidery and textile work is inspired by the wildflowers of the Jordanian spring, bringing color and life to natural fabrics.',
+                image: 'https://i.ibb.co/Z67LhT9g/pexels-alleksana-4186561.jpg', 
+                desc: 'Breathable linen for warm nights.', 
+                dimensions: '150cm x 220cm',
+                care: 'Machine wash cold. Line dry.',
+                bestSeller: false 
+            },
+            { 
+                id: 28, 
+                name: 'Weighted Blanket', 
+                category: 'Blankets', 
+                price: 130.00, 
+                author: 'Nadia Jaber', 
+                bio: 'Nadia focuses on therapeutic textiles designed to promote rest and well-being.',
+                image: 'https://images.unsplash.com/photo-1586105251261-72a756497a11?auto=format&fit=crop&q=80', 
+                desc: '15lb weighted blanket for anxiety relief.', 
+                dimensions: '120cm x 180cm (7kg)',
+                care: 'Spot clean cover. Removable cover washable.',
+                bestSeller: false 
+            },
+
+            // --- CUSHIONS & TEXTILES (6 items) ---
+            { 
+                id: 5, 
+                name: 'Embroidered Cushion', 
+                category: 'Cushions & Textiles', 
+                price: 55.00, 
+                author: 'Rania Ziad', 
+                bio: 'Rania’s embroidery and textile work is inspired by the wildflowers of the Jordanian spring, bringing color and life to natural fabrics.',
+                image: 'https://i.ibb.co/JZyk12N/pexels-sedanur-kunuk-78972032-29866944.jpg', 
+                desc: 'Hand-embroidered linen.', 
+                dimensions: '45cm x 45cm',
+                care: 'Dry clean only to preserve embroidery.',
+                bestSeller: false 
+            },
+            { 
+                id: 29, 
+                name: 'Velvet Pillow', 
+                category: 'Cushions & Textiles', 
+                price: 40.00, 
+                author: 'Mona Qassem', 
+                bio: 'Mona sources premium fabrics from local markets to create luxurious, durable cushions for the modern home.',
+                image: 'https://i.ibb.co/RTgpk0VW/pexels-koolshooters-6908070.jpg', 
+                desc: 'Rich velvet in jewel tones.', 
+                dimensions: '50cm x 50cm',
+                care: 'Spot clean.',
+                bestSeller: false 
+            },
+            { 
+                id: 30, 
+                name: 'Linen Solid Cushion', 
+                category: 'Cushions & Textiles', 
+                price: 35.00, 
+                author: 'Rania Ziad', 
+                bio: 'Rania’s embroidery and textile work is inspired by the wildflowers of the Jordanian spring, bringing color and life to natural fabrics.',
+                image: 'https://images.unsplash.com/photo-1579656592043-a20e25a4aa4b?auto=format&fit=crop&q=80', 
+                desc: 'Simple, pure linen cover.', 
+                dimensions: '40cm x 40cm',
+                care: 'Machine wash removable cover.',
+                bestSeller: false 
+            },
+            { 
+                id: 31, 
+                name: 'Geometric Print', 
+                category: 'Cushions & Textiles', 
+                price: 42.00, 
+                author: 'Zainab Ali', 
+                bio: 'Zainab is a pattern designer who prints modern geometric interpretations of traditional Bedouin art onto fabric.',
+                image: 'https://i.ibb.co/93vPPF78/pexels-edmond-elshani-2521534-31594909.jpg', 
+                desc: 'Modern geometric block print.', 
+                dimensions: '45cm x 45cm',
+                care: 'Cold wash inside out.',
+                bestSeller: false 
+            },
+            { 
+                id: 32, 
+                name: 'Tassel Edge Pillow', 
+                category: 'Cushions & Textiles', 
+                price: 48.00, 
+                author: 'Sarah Abdullah', 
+                bio: 'Sarah adds a playful, bohemian touch to her home decor line, hand-sewing details in her Salt-based studio.',
+                image: 'https://images.unsplash.com/photo-1531835551805-16d864c8d311?auto=format&fit=crop&q=80', 
+                desc: 'Fun tassels for a boho vibe.', 
+                dimensions: '35cm x 50cm',
+                care: 'Hand wash gently.',
+                bestSeller: true 
+            },
+            { 
+                id: 33, 
+                name: 'Floor Cushion', 
+                category: 'Cushions & Textiles', 
+                price: 90.00, 
+                author: 'Rania Ziad', 
+                bio: 'Rania’s embroidery and textile work is inspired by the wildflowers of the Jordanian spring, bringing color and life to natural fabrics.',
+                image: 'https://i.ibb.co/HT1xBQ5N/pexels-andreaedavis-10511471.jpg', 
+                desc: 'Large cushion for floor seating.', 
+                dimensions: '60cm x 60cm x 15cm',
+                care: 'Spot clean only.',
+                bestSeller: false 
+            },
+
+            // --- PENDANT LIGHTS (6 items) ---
+            { 
+                id: 6, 
+                name: 'Rattan Pendant', 
+                category: 'Pendant Lights', 
+                price: 140.00, 
+                author: 'Kareem Al-Masri', 
+                bio: 'Kareem weaves light and shadow using sustainable rattan and bamboo materials, creating fixtures that bring warmth to any room.',
+                image: 'https://i.ibb.co/vxpdqGW8/pexels-nikos-apostolopoulos-675017640-17849255.jpg', 
+                desc: 'Woven rattan light shade.', 
+                dimensions: 'Diameter: 45cm, Drop: 120cm max',
+                care: 'Dust with soft brush.',
+                bestSeller: false 
+            },
+            { 
+                id: 34, 
+                name: 'Glass Globe Pendant', 
+                category: 'Pendant Lights', 
+                price: 110.00, 
+                author: 'Farid Mousa', 
+                bio: 'Farid creates contemporary lighting designs using hand-blown glass, focusing on clarity and simple forms.',
+                image: 'https://images.unsplash.com/photo-1565814329452-e1efa11c5b89?auto=format&fit=crop&q=80', 
+                desc: 'Clear glass for maximum brightness.', 
+                dimensions: 'Diameter: 25cm',
+                care: 'Clean with glass cleaner and soft cloth.',
+                bestSeller: false 
+            },
+            { 
+                id: 35, 
+                name: 'Brass Dome Light', 
+                category: 'Pendant Lights', 
+                price: 160.00, 
+                author: 'Jamal Haddad', 
+                bio: 'Jamal is a third-generation metalsmith in downtown Amman, shaping brass and copper into functional art.',
+                image: 'https://i.ibb.co/9kz9YRzV/pexels-scgough-3812530.jpg', 
+                desc: 'Industrial style brass dome.', 
+                dimensions: 'Diameter: 40cm',
+                care: 'Wipe with dry cloth. Do not use water.',
+                bestSeller: false 
+            },
+            { 
+                id: 36, 
+                name: 'Paper Lantern', 
+                category: 'Pendant Lights', 
+                price: 45.00, 
+                author: 'Laila Sayegh', 
+                bio: 'Laila crafts delicate, ambient lighting using handmade paper techniques learned during her travels and adapted to local styles.',
+                image: 'https://i.ibb.co/Qj3qpQqF/pexels-cup-of-couple-7303431.jpg', 
+                desc: 'Soft diffused light.', 
+                dimensions: 'Diameter: 35cm',
+                care: 'Dust carefully with feather duster.',
+                bestSeller: false 
+            },
+            { 
+                id: 37, 
+                name: 'Concrete Drop Light', 
+                category: 'Pendant Lights', 
+                price: 85.00, 
+                author: 'Tarek Zaid', 
+                bio: 'Tarek is an industrial designer who experiments with concrete and stone to create robust, modern lighting fixtures.',
+                image: 'https://images.unsplash.com/photo-1524484485831-a92ffc0de03f?auto=format&fit=crop&q=80', 
+                desc: 'Minimalist concrete fixture.', 
+                dimensions: 'Diameter: 12cm, Height: 20cm',
+                care: 'Wipe with damp cloth.',
+                bestSeller: false 
+            },
+            { 
+                id: 38, 
+                name: 'Bamboo Weave Light', 
+                category: 'Pendant Lights', 
+                price: 135.00, 
+                author: 'Kareem Al-Masri', 
+                bio: 'Kareem weaves light and shadow using sustainable rattan and bamboo materials, creating fixtures that bring warmth to any room.',
+                image: 'https://i.ibb.co/JRFhXHqN/pexels-ebahir-32470208.jpg', 
+                desc: 'Intricate bamboo weaving.', 
+                dimensions: 'Diameter: 50cm',
+                care: 'Vacuum with brush attachment.',
+                bestSeller: true 
+            },
+
+            // --- FRAMES (6 items) ---
+            { 
+                id: 7, 
+                name: 'Minimal Oak Frame', 
+                category: 'Frames', 
+                price: 35.00, 
+                author: 'Ibrahim Khalil', 
+                bio: 'Ibrahim is a master woodworker from Ajloun who reclaims olive and oak wood from local farms to create sustainable masterpieces.',
+                image: 'https://i.ibb.co/Q3z9HyBP/pexels-gabby-k-6373487.jpg', 
+                desc: 'Solid oak with museum glass.', 
+                dimensions: 'A4 Size (21cm x 30cm)',
+                care: 'Clean glass with cleaner. Dust wood.',
+                bestSeller: false 
+            },
+            { 
+                id: 39, 
+                name: 'Black Metal Frame', 
+                category: 'Frames', 
+                price: 30.00, 
+                author: 'Yousef Saleh', 
+                bio: 'Yousef is a precision metalworker from Amman, known for his durable, sleek frames and furniture accents.',
+                image: 'https://i.ibb.co/JjJkwLzv/pexels-cottonbro-4067756.jpg', 
+                desc: 'Thin profile black metal.', 
+                dimensions: '30cm x 40cm',
+                care: 'Wipe with soft cloth.',
+                bestSeller: false 
+            },
+            { 
+                id: 40, 
+                name: 'Walnut Wood Frame', 
+                category: 'Frames', 
+                price: 45.00, 
+                author: 'Ibrahim Khalil', 
+                bio: 'Ibrahim is a master woodworker from Ajloun who reclaims olive and oak wood from local farms to create sustainable masterpieces.',
+                image: 'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&q=80', 
+                desc: 'Dark rich walnut wood.', 
+                dimensions: 'A3 Size (30cm x 42cm)',
+                care: 'Polish wood occasionally.',
+                bestSeller: false 
+            },
+            { 
+                id: 41, 
+                name: 'Floating Glass Frame', 
+                category: 'Frames', 
+                price: 50.00, 
+                author: 'Yousef Saleh', 
+                bio: 'Yousef is a precision metalworker from Amman, known for his durable, sleek frames and furniture accents.',
+                image: 'https://i.ibb.co/6cgfQ7t0/pexels-cup-of-couple-6634121.jpg', 
+                desc: 'Art appears to float between glass.', 
+                dimensions: '40cm x 50cm',
+                care: 'Handle with care. Clean both sides of glass.',
+                bestSeller: true 
+            },
+            { 
+                id: 42, 
+                name: 'Vintage Gold Frame', 
+                category: 'Frames', 
+                price: 55.00, 
+                author: 'Khalil Al-Sayed', 
+                bio: 'Khalil is a master gilder with 40 years of experience restoring and creating antique-style frames in the heart of Amman.',
+                image: 'https://i.ibb.co/9HXKpZHR/pexels-romka-977155-2951525.jpg', 
+                desc: 'Ornate gold leaf finish.', 
+                dimensions: '20cm x 25cm',
+                care: 'Dust very gently. Do not use wet cloths.',
+                bestSeller: false 
+            },
+            { 
+                id: 43, 
+                name: 'Square Maple Frame', 
+                category: 'Frames', 
+                price: 32.00, 
+                author: 'Ibrahim Khalil', 
+                bio: 'Ibrahim is a master woodworker from Ajloun who reclaims olive and oak wood from local farms to create sustainable masterpieces.',
+                image: 'https://i.ibb.co/sdhLHY9y/pexels-eva-bronzini-7957180.jpg', 
+                desc: 'Light maple wood, perfect for instagram prints.', 
+                dimensions: '30cm x 30cm',
+                care: 'Wipe clean.',
+                bestSeller: false 
+            },
+
+            // --- FURNITURE (6 items) ---
+            { 
+                id: 8, 
+                name: 'Rustic Wood Bench', 
+                category: 'Wooden Furniture', 
+                price: 280.00, 
+                author: 'Ibrahim Khalil', 
+                bio: 'Ibrahim is a master woodworker from Ajloun who reclaims olive and oak wood from local farms to create sustainable masterpieces.',
+                image: 'https://images.unsplash.com/photo-1532372320572-cda25653a26d?auto=format&fit=crop&q=80', 
+                desc: 'Sturdy reclaimed barn wood bench.', 
+                dimensions: 'L: 120cm, W: 35cm, H: 45cm',
+                care: 'Wipe with damp cloth. Re-oil annually.',
+                bestSeller: true 
+            },
+            { 
+                id: 44, 
+                name: 'Oak Coffee Table', 
+                category: 'Wooden Furniture', 
+                price: 450.00, 
+                author: 'Ibrahim Khalil', 
+                bio: 'Ibrahim is a master woodworker from Ajloun who reclaims olive and oak wood from local farms to create sustainable masterpieces.',
+                image: 'https://images.unsplash.com/photo-1533090481720-856c6e3c1fdc?auto=format&fit=crop&q=80', 
+                desc: 'Solid oak coffee table with shelf.', 
+                dimensions: 'L: 100cm, W: 60cm, H: 40cm',
+                care: 'Use coasters. Wipe spills immediately.',
+                bestSeller: false 
+            },
+            { 
+                id: 45, 
+                name: 'Minimal Side Table', 
+                category: 'Wooden Furniture', 
+                price: 180.00, 
+                author: 'Ibrahim Khalil', 
+                bio: 'Ibrahim is a master woodworker from Ajloun who reclaims olive and oak wood from local farms to create sustainable masterpieces.',
+                image: 'https://images.unsplash.com/photo-1532372576444-dda954194ad0?auto=format&fit=crop&q=80', 
+                desc: 'Small footprint side table.', 
+                dimensions: 'Diameter: 40cm, Height: 50cm',
+                care: 'Dust regularly.',
+                bestSeller: false 
+            },
+            { 
+                id: 46, 
+                name: 'Wooden Stool', 
+                category: 'Wooden Furniture', 
+                price: 120.00, 
+                author: 'Ibrahim Khalil', 
+                bio: 'Ibrahim is a master woodworker from Ajloun who reclaims olive and oak wood from local farms to create sustainable masterpieces.',
+                image: 'https://i.ibb.co/bgnWVkHF/pexels-cansu-hangul-464804780-35460138.jpg', 
+                desc: 'Versatile three-legged stool.', 
+                dimensions: 'Height: 45cm, Seat: 30cm',
+                care: 'Wipe clean.',
+                bestSeller: false 
+            },
+            { 
+                id: 47, 
+                name: 'Leaning Bookshelf', 
+                category: 'Wooden Furniture', 
+                price: 320.00, 
+                author: 'Ibrahim Khalil', 
+                bio: 'Ibrahim is a master woodworker from Ajloun who reclaims olive and oak wood from local farms to create sustainable masterpieces.',
+                image: 'https://images.unsplash.com/photo-1594620302200-9a762244a156?auto=format&fit=crop&q=80', 
+                desc: 'Ladder style leaning shelf.', 
+                dimensions: 'H: 180cm, W: 60cm, D: 40cm (base)',
+                care: 'Secure to wall for safety. Dust regularly.',
+                bestSeller: false 
+            },
+            { 
+                id: 48, 
+                name: 'Dining Chair', 
+                category: 'Wooden Furniture', 
+                price: 210.00, 
+                author: 'Ibrahim Khalil', 
+                bio: 'Ibrahim is a master woodworker from Ajloun who reclaims olive and oak wood from local farms to create sustainable masterpieces.',
+                image: 'https://images.unsplash.com/photo-1506898667547-42e22a46e125?auto=format&fit=crop&q=80', 
+                desc: 'Classic spindle back chair.', 
+                dimensions: 'H: 85cm, W: 45cm, Seat H: 45cm',
+                care: 'Wipe clean.',
+                bestSeller: false 
+            }
+        ];
+
+        let cart = [];
+        let currentFilter = 'all';
+        let currentList = []; 
+        let visibleCount = 3;
+        let currentSubtotal = 0; 
+        let selectedShippingCost = 0; // Added for checkout flow
+        const LOAD_STEP = 3;
+
+        // Categories descriptions for specific page feel
+        const categoryDetails = {
+            'all': { title: 'Shop All', desc: 'Discover handcrafted goods made with integrity and natural materials.' },
+            'Vases': { title: 'Vases', desc: 'Hand-thrown ceramics and glass pieces for your floral arrangements.' },
+            'Rugs': { title: 'Rugs', desc: 'Hand-woven kilims and soft textures to ground your space.' },
+            'Bowls': { title: 'Bowls', desc: 'Functional art for serving and display, crafted from wood and clay.' },
+            'Blankets': { title: 'Blankets', desc: 'Cozy layers of wool and cotton for every season.' },
+            'Cushions & Textiles': { title: 'Cushions & Textiles', desc: 'Add comfort and culture with embroidered accents.' },
+            'Pendant Lights': { title: 'Pendant Lights', desc: 'Illuminate your home with handmade warmth.' },
+            'Frames': { title: 'Frames', desc: 'Showcase your memories in solid wood and metal.' },
+            'Wooden Furniture': { title: 'Wooden Furniture', desc: 'Sturdy, reclaimed pieces built to last generations.' }
+        };
+
+        // --- INIT ---
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            // Default to all products
+            currentList = products;
+            renderProducts();
+            navigateTo('home');
+            
+            const searchInput = document.getElementById('search-input');
+            searchInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    toggleSearch();
+                    navigateTo('shop');
+                    visibleCount = 3;
+                    renderProducts(currentList);
+                }
+            });
+        });
+
+        // --- NAVIGATION ---
+        function navigateTo(viewName, productId = null) {
+            document.querySelectorAll('.view-section').forEach(el => {
+                el.classList.add('hidden');
+            });
+
+            if (viewName === 'product' && productId) {
+                loadProductDetails(productId);
+            }
+
+            const selectedView = document.getElementById(`view-${viewName}`);
+            if (selectedView) {
+                selectedView.classList.remove('hidden');
+            }
+
+            window.scrollTo(0, 0);
+            lucide.createIcons();
+            
+            // Handle Side Menu state
+            const sideMenu = document.getElementById('side-menu');
+            const sideOverlay = document.getElementById('side-menu-overlay');
+            if (sideMenu && !sideMenu.classList.contains('-translate-x-full')) {
+                sideMenu.classList.add('-translate-x-full');
+                sideOverlay.classList.add('hidden');
+            }
+        }
+        
+        function resetShop() {
+            document.querySelectorAll('#category-filters input').forEach(el => el.checked = false);
+            document.getElementById('cat-all').checked = true;
+            
+            currentFilter = 'all';
+            currentList = products;
+            visibleCount = 3;
+            
+            // Reset header to default
+            document.getElementById('shop-title').innerText = categoryDetails['all'].title;
+            document.getElementById('shop-description').innerText = categoryDetails['all'].desc;
+            
+            renderProducts();
+            navigateTo('shop');
+        }
+
+        // --- SIDE MENU LOGIC ---
+        function toggleSideMenu() {
+            const menu = document.getElementById('side-menu');
+            const overlay = document.getElementById('side-menu-overlay');
+            
+            if (menu.classList.contains('-translate-x-full')) {
+                menu.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+            } else {
+                menu.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+            }
+        }
+
+        function toggleMobileMenu() {
+            toggleSideMenu(); // Redirect to new drawer logic
+        }
+
+        function toggleFilters() {
+            const sidebar = document.getElementById('shop-sidebar');
+            sidebar.classList.toggle('hidden');
+        }
+
+        // --- ACCORDION LOGIC ---
+        function toggleAccordion(contentId, arrowId) {
+            const content = document.getElementById(contentId);
+            const arrow = document.getElementById(arrowId);
+            
+            content.classList.toggle('hidden');
+            
+            if (content.classList.contains('hidden')) {
+                arrow.style.transform = 'rotate(0deg)';
+            } else {
+                arrow.style.transform = 'rotate(180deg)';
+            }
+        }
+
+        // --- SEARCH ---
+        function toggleSearch() {
+            const overlay = document.getElementById('search-overlay');
+            const input = document.getElementById('search-input');
+            
+            if (overlay.classList.contains('hidden')) {
+                overlay.classList.remove('hidden');
+                input.focus();
+            } else {
+                overlay.classList.add('hidden');
+            }
+        }
+
+        function handleSearch(query) {
+            const term = query.toLowerCase();
+            const suggestionsContainer = document.getElementById('search-suggestions');
+            
+            if (term.length === 0) {
+                suggestionsContainer.classList.add('hidden');
+                return;
+            }
+
+            const filtered = products.filter(p => 
+                p.name.toLowerCase().includes(term) || 
+                p.category.toLowerCase().includes(term)
+            );
+            
+            // Render Suggestions
+            if (filtered.length > 0) {
+                suggestionsContainer.classList.remove('hidden');
+                suggestionsContainer.innerHTML = filtered.slice(0, 5).map(p => `
+                    <div onclick="selectSearchSuggestion(${p.id})" class="flex items-center gap-4 p-3 hover:bg-beige/20 cursor-pointer border-b border-beige/10 last:border-0 transition-colors">
+                        <img src="${p.image}" class="w-12 h-12 object-cover rounded" alt="${p.name}">
+                        <div>
+                            <p class="text-cream font-serif text-lg">${p.name}</p>
+                            <p class="text-cream/60 text-xs uppercase tracking-wide">${p.category}</p>
+                        </div>
+                        <span class="ml-auto text-sage font-medium">${p.price.toFixed(2)} JOD</span>
+                    </div>
+                `).join('');
+            } else {
+                suggestionsContainer.classList.remove('hidden');
+                suggestionsContainer.innerHTML = `<div class="p-4 text-cream/60 italic">No matches found.</div>`;
+            }
+
+            // Keep existing background filter logic for when Enter is pressed
+            currentList = filtered;
+            visibleCount = 3;
+            document.getElementById('shop-title').innerText = 'Search Results';
+            document.getElementById('shop-description').innerText = `Found ${filtered.length} items for "${query}"`;
+            renderProducts(filtered); 
+        }
+
+        function selectSearchSuggestion(id) {
+             toggleSearch(); // Close overlay
+             navigateTo('product', id); // Go to product
+        }
+
+        // --- SHOP & FILTERING ---
+        function filterShopCategory(category) {
+            navigateTo('shop');
+            handleFilterChange(category);
+        }
+
+        function handleFilterChange(category) {
+            document.querySelectorAll('#category-filters input').forEach(el => el.checked = false);
+            if(category === 'all') {
+                document.getElementById('cat-all').checked = true;
+            } else {
+                let id = 'cat-' + category.toLowerCase().split(' ')[0];
+                if(category === 'Cushions & Textiles') id = 'cat-cushions';
+                if(category === 'Pendant Lights') id = 'cat-lights';
+                if(category === 'Wooden Furniture') id = 'cat-furniture';
+                const el = document.getElementById(id);
+                if(el) el.checked = true;
+            }
+            
+            currentFilter = category;
+            
+            // Update Header Info based on category
+            if (categoryDetails[category]) {
+                document.getElementById('shop-title').innerText = categoryDetails[category].title;
+                document.getElementById('shop-description').innerText = categoryDetails[category].desc;
+            }
+            
+            if (category === 'all') {
+                currentList = products;
+            } else {
+                currentList = products.filter(p => p.category === category);
+            }
+
+            visibleCount = 3; 
+            renderProducts(currentList);
+        }
+
+        function renderProducts(customList = null) {
+            const grid = document.getElementById('shop-grid');
+            const countLabel = document.getElementById('results-count');
+            const loadMoreBtn = document.getElementById('load-more-btn');
+            
+            grid.innerHTML = '';
+
+            if (customList) {
+                currentList = customList;
+            }
+            
+            if (!currentList) currentList = products;
+
+            const total = currentList.length;
+            const showing = Math.min(visibleCount, total);
+            countLabel.innerText = `Showing ${showing} of ${total} results`;
+
+            const visibleItems = currentList.slice(0, visibleCount);
+
+            visibleItems.forEach(p => {
+                const bestSellerBadge = p.bestSeller ? 
+                    `<span class="absolute top-3 left-3 bg-gold text-charcoal text-[10px] font-bold px-2 py-1 rounded-full uppercase tracking-wider z-10 shadow-sm">Best Seller</span>` : '';
+
+                const card = `
+                    <div class="group bg-white rounded-lg border border-beige overflow-hidden hover:shadow-lg transition-all duration-300 animate-fade-in">
+                        <div class="relative aspect-square overflow-hidden bg-beige cursor-pointer" onclick="navigateTo('product', ${p.id})">
+                            ${bestSellerBadge}
+                            <img src="${p.image}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <button onclick="event.stopPropagation(); addToCartById(this, ${p.id})" class="absolute bottom-4 right-4 bg-white text-charcoal p-2 rounded-full shadow opacity-0 group-hover:opacity-100 transition-opacity hover:text-sage hover:bg-cream">
+                                <i data-lucide="plus" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+                        <div class="p-5">
+                            <div class="text-xs text-sage font-medium mb-1 uppercase tracking-wide">${p.category}</div>
+                            <h3 onclick="navigateTo('product', ${p.id})" class="font-serif text-lg font-bold text-charcoal mb-1 group-hover:text-brown transition-colors cursor-pointer">${p.name}</h3>
+                            <p class="text-xs text-charcoal/50 mb-3">By ${p.author}</p>
+                            <div class="font-bold text-brown">${p.price.toFixed(2)} JOD</div>
+                        </div>
+                    </div>
+                `;
+                grid.innerHTML += card;
+            });
+            
+            if (visibleCount < total) {
+                loadMoreBtn.classList.remove('hidden');
+            } else {
+                loadMoreBtn.classList.add('hidden');
+            }
+
+            lucide.createIcons();
+        }
+
+        function loadMore() {
+            visibleCount += LOAD_STEP;
+            renderProducts(currentList); 
+        }
+
+        // --- PRODUCT DETAILS ---
+        function loadProductDetails(id) {
+            const product = products.find(p => p.id === id);
+            if (!product) return;
+
+            document.getElementById('detail-image').src = product.image;
+            document.getElementById('detail-thumb-1').src = product.image;
+            document.getElementById('detail-title').innerText = product.name;
+            document.getElementById('detail-price').innerText = product.price.toFixed(2) + ' JOD';
+            document.getElementById('detail-desc').innerText = product.desc;
+            document.getElementById('detail-author').innerText = product.author;
+            
+            // Populate Dimensions & Care
+            const dimContent = document.getElementById('dimensions-content');
+            dimContent.innerHTML = `
+                <p class="mb-2"><span class="font-bold">Dimensions:</span> ${product.dimensions || 'Standard size'}</p>
+                <p><span class="font-bold">Care:</span> ${product.care || 'Wipe clean with a damp cloth.'}</p>
+            `;
+            // Reset Dimensions Accordion
+            dimContent.classList.add('hidden');
+            document.getElementById('dimensions-arrow').style.transform = 'rotate(0deg)';
+
+            // Populate Crafter Bio
+            const bioContent = document.getElementById('crafter-bio-content');
+            bioContent.innerText = product.bio || 'Information about this crafter is coming soon.';
+            
+            // Reset Crafter Accordion
+            bioContent.classList.add('hidden');
+            document.getElementById('crafter-arrow').style.transform = 'rotate(0deg)';
+
+            document.getElementById('breadcrumb-category').innerText = product.category;
+            document.getElementById('breadcrumb-name').innerText = product.name;
+            
+            document.getElementById('qty-input').value = 1;
+
+            const btn = document.getElementById('add-to-cart-btn');
+            // Clone to remove old listeners
+            const newBtn = btn.cloneNode(true);
+            btn.parentNode.replaceChild(newBtn, btn);
+            
+            newBtn.addEventListener('click', function() {
+                addToCartById(this, product.id, true);
+            });
+        }
+
+        function changeImage(thumbnail) {
+            const mainImg = document.getElementById('detail-image');
+            mainImg.src = thumbnail.querySelector('img').src;
+        }
+
+        // --- CART ---
+        function addToCartById(btnElement, id, fromProductPage = false) {
+            const product = products.find(p => p.id === id);
+            if(!product) return;
+
+            let quantity = 1;
+            if (fromProductPage) {
+                const qtyInput = document.getElementById('qty-input');
+                quantity = parseInt(qtyInput.value) || 1;
+            }
+
+            const existingItemIndex = cart.findIndex(item => item.id === product.id);
+            if (existingItemIndex > -1) {
+                cart[existingItemIndex].qty += quantity;
+            } else {
+                cart.push({ ...product, qty: quantity });
+            }
+
+            updateCartUI();
+            
+            // Feedback Animation on Icon
+            const counter = document.getElementById('cart-count');
+            counter.classList.add('scale-125');
+            setTimeout(() => counter.classList.remove('scale-125'), 200);
+
+            // Feedback on Button
+            if (btnElement && btnElement.tagName === 'BUTTON') {
+                const originalText = btnElement.innerText;
+                const originalContent = btnElement.innerHTML;
+                
+                // If it's the big product page button
+                if (btnElement.id === 'add-to-cart-btn') {
+                    btnElement.innerText = "Added!";
+                    btnElement.disabled = true;
+                    setTimeout(() => {
+                        btnElement.innerText = originalText;
+                        btnElement.disabled = false;
+                    }, 1500);
+                } 
+                // If it's the small icon button (optional visual cue)
+                else {
+                    btnElement.classList.add('bg-sage', 'text-white');
+                    btnElement.classList.remove('bg-white', 'text-charcoal');
+                    setTimeout(() => {
+                        btnElement.classList.remove('bg-sage', 'text-white');
+                        btnElement.classList.add('bg-white', 'text-charcoal');
+                    }, 500);
+                }
+            }
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartUI();
+        }
+
+        function changeCartQty(index, change) {
+            if (cart[index].qty + change > 0) {
+                cart[index].qty += change;
+            }
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+            document.getElementById('cart-count').innerText = totalItems;
+            renderCartView();
+        }
+
+        function updateCartTotal() {
+            const shippingOptions = document.getElementsByName('shipping');
+            let shippingCost = 0;
+            
+            // Default to 0 if no options found (e.g. on other pages)
+            if (shippingOptions.length === 0) return;
+
+            for(let option of shippingOptions) {
+                if(option.checked) {
+                    shippingCost = parseFloat(option.value);
+                    selectedShippingCost = shippingCost; // Update global variable
+                    break;
+                }
+            }
+            
+            // If checking from renderCartView, currentSubtotal is fresh.
+            // If checking from radio change, currentSubtotal is global state.
+            const total = currentSubtotal + selectedShippingCost;
+            
+            // Update cart total element if it exists
+            const cartTotalEl = document.getElementById('cart-total');
+            if (cartTotalEl) {
+                cartTotalEl.innerText = total.toFixed(2) + ' JOD';
+            }
+        }
+
+        function renderCartView() {
+            const container = document.getElementById('cart-items-container');
+            const emptyMsg = document.getElementById('cart-empty-message');
+            const cartContent = document.getElementById('cart-content');
+            const subtotalEl = document.getElementById('cart-subtotal');
+            // Total element is updated by updateCartTotal
+
+            if (cart.length === 0) {
+                emptyMsg.classList.remove('hidden');
+                cartContent.classList.add('hidden');
+                return;
+            }
+
+            emptyMsg.classList.add('hidden');
+            cartContent.classList.remove('hidden');
+            container.innerHTML = '';
+
+            currentSubtotal = 0; // Reset subtotal
+
+            cart.forEach((item, index) => {
+                const itemTotal = item.price * item.qty;
+                currentSubtotal += itemTotal;
+
+                container.innerHTML += `
+                    <div class="flex gap-4 sm:gap-6 py-4 border-b border-beige/50 last:border-0 animate-fade-in">
+                        <div class="w-24 h-24 bg-beige rounded-md overflow-hidden flex-shrink-0">
+                            <img src="${item.image}" class="w-full h-full object-cover">
+                        </div>
+                        <div class="flex-1 flex flex-col justify-between">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h3 class="font-serif font-bold text-charcoal text-lg">${item.name}</h3>
+                                    <p class="text-sm text-charcoal/50">${item.price.toFixed(2)} JOD</p>
+                                </div>
+                                <button onclick="removeFromCart(${index})" class="text-charcoal/40 hover:text-red-500 transition-colors">
+                                    <i data-lucide="trash-2" class="w-5 h-5"></i>
+                                </button>
+                            </div>
+                            <div class="flex justify-between items-center mt-4">
+                                <div class="flex border border-beige rounded-md bg-white h-8 items-center">
+                                    <button onclick="changeCartQty(${index}, -1)" class="px-3 hover:bg-beige/30 text-charcoal transition-colors h-full flex items-center">-</button>
+                                    <span class="w-8 text-center text-sm font-medium text-charcoal">${item.qty}</span>
+                                    <button onclick="changeCartQty(${index}, 1)" class="px-3 hover:bg-beige/30 text-charcoal transition-colors h-full flex items-center">+</button>
+                                </div>
+                                <span class="font-bold text-brown">${itemTotal.toFixed(2)} JOD</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            subtotalEl.innerText = currentSubtotal.toFixed(2) + ' JOD';
+            
+            // Calculate final total including shipping
+            updateCartTotal();
+            
+            lucide.createIcons();
+        }
+
+        function handleCheckout() {
+            if (cart.length === 0) {
+                alert("Your cart is empty!");
+                return;
+            }
+            navigateTo('checkout');
+            updateCheckoutView();
+        }
+
+        function updateCheckoutView() {
+            // Populate items list
+            const container = document.getElementById('checkout-items-list');
+            if (container) {
+                container.innerHTML = '';
+                cart.forEach(item => {
+                    container.innerHTML += `
+                        <div class="flex gap-3 text-sm">
+                            <img src="${item.image}" class="w-12 h-12 object-cover rounded bg-beige">
+                            <div class="flex-1">
+                                <p class="font-medium text-charcoal">${item.name}</p>
+                                <p class="text-charcoal/50">Qty: ${item.qty}</p>
+                            </div>
+                            <span class="font-medium text-charcoal">${(item.price * item.qty).toFixed(2)} JOD</span>
+                        </div>
+                    `;
+                });
+            }
+
+            // Populate totals
+            const subtotalEl = document.getElementById('checkout-subtotal');
+            if (subtotalEl) subtotalEl.innerText = currentSubtotal.toFixed(2) + ' JOD';
+            
+            const shippingEl = document.getElementById('checkout-shipping');
+            if (shippingEl) {
+                const shippingText = selectedShippingCost === 0 ? 'Free' : selectedShippingCost.toFixed(2) + ' JOD';
+                shippingEl.innerText = shippingText;
+            }
+            
+            const totalEl = document.getElementById('checkout-total');
+            if (totalEl) {
+                const total = currentSubtotal + selectedShippingCost;
+                totalEl.innerText = total.toFixed(2) + ' JOD';
+            }
+        }
+
+        function togglePaymentFields() {
+            const methodInput = document.querySelector('input[name="payment-method"]:checked');
+            if (!methodInput) return;
+            
+            const method = methodInput.value;
+            const cardDetails = document.getElementById('card-details');
+            
+            if (cardDetails) {
+                if (method === 'card') {
+                    cardDetails.classList.remove('hidden');
+                } else {
+                    cardDetails.classList.add('hidden');
+                }
+            }
+        }
+
+        function placeOrder() {
+            const methodInput = document.querySelector('input[name="payment-method"]:checked');
+            const method = methodInput ? methodInput.value : 'card';
+            
+            // Show processing state
+            const btn = document.querySelector('#view-checkout button[onclick="placeOrder()"]');
+            const originalText = btn.innerText;
+            btn.innerText = "Processing...";
+            btn.disabled = true;
+
+            setTimeout(() => {
+                let message = "Thank you for your purchase! Your order has been placed.";
+                if (method === 'cod') {
+                    message += "\nPayment due on delivery.";
+                }
+                
+                alert(message);
+                
+                // Reset everything
+                cart = [];
+                updateCartUI();
+                navigateTo('home');
+                
+                btn.innerText = originalText;
+                btn.disabled = false;
+            }, 1500);
+        }
+
+        function updateQty(change) {
+            const input = document.getElementById('qty-input');
+            let val = parseInt(input.value);
+            val = Math.max(1, val + change);
+            input.value = val;
+        }
+    </script>
+</body>
+</html>
